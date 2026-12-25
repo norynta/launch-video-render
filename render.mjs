@@ -126,7 +126,7 @@ export async function render(url, out, own, models = path.join(here, 'models')) 
       const mark = "drawtext=text='PREVIEW':fontcolor=white@0.42:borderw=2:bordercolor=black@0.3:fontsize=h/9:x=(w-tw)/2:y=(h-th)/2,drawtext=text='launchvideo.norynta.com':fontcolor=white@0.6:borderw=1:bordercolor=black@0.4:fontsize=h/30:x=w-mod(t*40\\,w+tw):y=h*0.9";
       ff('-i', mp4, '-vf', `scale=${f.w / 2}:${f.h / 2},${mark}`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-c:a', 'aac', '-b:a', '80k', '-movflags', '+faststart', path.join(out, `${k}-preview.mp4`));
     }
-    ff('-ss', '4', '-i', path.join(out, 'wide-preview.mp4'), '-frames:v', '1', path.join(out, 'poster.jpg'));
+    for (const [k, f] of [['wide', 'poster'], ['tall', 'poster-tall']]) ff('-ss', '4', '-i', path.join(out, `${k}-preview.mp4`), '-frames:v', '1', path.join(out, `${f}.jpg`));
     return { words: { name: words.name, headline: words.headline, what: words.what, points: words.points.map(p => p.text) }, seconds: Math.round(t) };
   } finally { await browser.close(); }
 }

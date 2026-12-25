@@ -1,14 +1,27 @@
 name: Render
 on:
+  schedule:
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       test_url: {description: "Only make a test video of this address and keep it as an artifact", type: string, default: ""}
 permissions: {contents: read, id-token: write}
-concurrency: {group: render, cancel-in-progress: false}
 jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: {go: "${{ steps.w.outputs.go }}"}
+    steps:
+      - id: w
+        env: {TEST_URL: "${{ inputs.test_url }}"}
+        run: |
+          if [ -n "$TEST_URL" ] || curl -fsS --max-time 20 https://launchvideo.norynta.com/waiting | grep -q true; then echo go=yes >> "$GITHUB_OUTPUT"; fi
   render:
+    needs: look
+    if: ${{ needs.look.outputs.go == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    concurrency: {group: render, cancel-in-progress: false}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
