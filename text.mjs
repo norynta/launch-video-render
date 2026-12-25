@@ -28,12 +28,14 @@ export function pick(page) {
   const headline = fit(h1 && words(h1) >= 2 && low(h1) !== low(name) ? h1 : title || h1 || name, 80); fresh(headline);
   const what = fit(page.description || page.intro || '', 150); if (what) fresh(what);
   const points = [];
-  for (const h of page.heads ?? []) {
+  // Section titles first. Smaller ones, often names on cards, only fill the gaps.
+  for (const h of [...(page.heads ?? [])].sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0))) {
     const t = fit(h.text, 80);
     if (points.length === 3) break;
     if (words(t) < 2 || words(t) > 14 || SKIP.test(t) || !fresh(t)) continue;
     points.push({ text: t, y: h.y });
   }
+  points.sort((a, b) => a.y - b.y);
   return { name: fit(name, 40), headline, what, points };
 }
 /** The maker's own edits replace the picked words, but keep the matching pictures. */

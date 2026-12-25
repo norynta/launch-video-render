@@ -48,7 +48,7 @@ async function look(browser, url, f) {
     }
     return { host: location.hostname, siteName: meta('meta[property="og:site_name"]'), title: document.title, h1: h1?.innerText || '', description: meta('meta[name="description"]') || meta('meta[property="og:description"]'),
       intro: [...document.querySelectorAll('main p, p')].find(p => shown(p) && p.innerText.length > 40)?.innerText || '', color,
-      text: document.body.innerText.length, heads: [...document.querySelectorAll('h2,h3')].filter(shown).slice(0, 60).map(n => ({ text: n.innerText, y: Math.round(n.getBoundingClientRect().top + scrollY) })) };
+      text: document.body.innerText.length, heads: [...document.querySelectorAll('h2,h3')].filter(shown).slice(0, 60).map(n => ({ main: n.tagName === 'H2', text: n.innerText, y: Math.round(n.getBoundingClientRect().top + scrollY) })) };
   });
   if (facts.text < 80) throw new SiteError('The page is almost empty, so there is nothing to film.');
   if (!await allowed(page.url())) throw new SiteError('The website address is not public.');
@@ -73,7 +73,7 @@ section{position:absolute;inset:0;display:flex;opacity:0;animation:v var(--d) li
 .sub{font-size:44px;font-weight:600;padding:16px 38px;border-radius:99px;background:${c};color:${(r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#111' : '#fff'};animation:up .5s cubic-bezier(.2,.8,.2,1) calc(var(--a) + .55s) both}
 span{display:inline-block;animation:up .5s cubic-bezier(.2,.8,.2,1) calc(var(--a) + .08s + min(var(--i)*.05s,.7s)) both}@keyframes up{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
 .film{${kind === 'wide' ? 'flex-direction:row;align-items:center;gap:64px;padding:0 0 0 90px' : 'flex-direction:column;justify-content:center;gap:64px;padding:150px 60px 250px'}}.film>p{${kind === 'wide' ? 'flex:0 0 500px' : 'text-align:center;min-height:200px'}}
-.frame{${kind === 'wide' ? 'width:1330px;flex:none' : 'width:900px;align-self:center'};border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 40px 120px rgba(0,0,0,.6);animation:in .7s cubic-bezier(.2,.8,.2,1) var(--a) both}@keyframes in{from{opacity:0;transform:${kind === 'wide' ? 'translateX(120px)' : 'translateY(120px)'}}to{opacity:1;transform:none}}
+.frame{${kind === 'wide' ? 'width:1200px;flex:none' : 'width:900px;align-self:center'};border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 40px 120px rgba(0,0,0,.6);animation:in .7s cubic-bezier(.2,.8,.2,1) var(--a) both}@keyframes in{from{opacity:0;transform:${kind === 'wide' ? 'translateX(120px)' : 'translateY(120px)'}}to{opacity:1;transform:none}}
 .bar{height:46px;background:#e9ebf0;display:flex;align-items:center;gap:10px;padding:0 18px;color:#555;font-size:21px}.bar i{width:14px;height:14px;border-radius:9px;background:#c3c7d1}.bar b{font-weight:500;margin-left:16px}
 .glass{overflow:hidden;aspect-ratio:${f.view.width}/${f.view.height}}img{display:block;width:100%;transform-origin:50% 30%;animation:z var(--d) linear var(--a) both}@keyframes z{from{transform:scale(1)}to{transform:scale(1.07)}}</style>${body}`;
 }
@@ -126,7 +126,7 @@ export async function render(url, out, own, models = path.join(here, 'models')) 
       const mark = "drawtext=text='PREVIEW':fontcolor=white@0.42:borderw=2:bordercolor=black@0.3:fontsize=h/9:x=(w-tw)/2:y=(h-th)/2,drawtext=text='launchvideo.norynta.com':fontcolor=white@0.6:borderw=1:bordercolor=black@0.4:fontsize=h/30:x=w-mod(t*40\\,w+tw):y=h*0.9";
       ff('-i', mp4, '-vf', `scale=${f.w / 2}:${f.h / 2},${mark}`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-c:a', 'aac', '-b:a', '80k', '-movflags', '+faststart', path.join(out, `${k}-preview.mp4`));
     }
-    ff('-ss', '1.6', '-i', path.join(out, 'wide-preview.mp4'), '-frames:v', '1', path.join(out, 'poster.jpg'));
+    ff('-ss', '4', '-i', path.join(out, 'wide-preview.mp4'), '-frames:v', '1', path.join(out, 'poster.jpg'));
     return { words: { name: words.name, headline: words.headline, what: words.what, points: words.points.map(p => p.text) }, seconds: Math.round(t) };
   } finally { await browser.close(); }
 }

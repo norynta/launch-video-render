@@ -8,6 +8,8 @@ test('uses the page wording and skips menus, prices and repeats', () => {
   const p = pick(page);
   assert.equal(p.name, 'AcmeBot'); assert.equal(p.headline, 'Support mail, answered'); assert.equal(p.what, page.description);
   assert.deepEqual(p.points.map(x => x.text), ['Learns from your docs', 'Works in Gmail and Slack']);
+  const h = (text, y, main) => ({ text, y, main });
+  assert.deepEqual(pick({ ...page, heads: [h('Small card', 1), h('Second part', 9, true), h('First part', 5, true), h('Third part', 12, true)] }).points.map(x => x.text), ['First part', 'Second part', 'Third part']);
 });
 test('an empty page still gives a name', () => {
   const p = pick({ host: 'x.io', title: '', h1: '', description: '', heads: [] });
