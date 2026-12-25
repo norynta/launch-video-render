@@ -54,7 +54,19 @@ async function look(browser, url, f) {
   if (!await allowed(page.url())) throw new SiteError('The website address is not public.');
   return { page, ctx, facts };
 }
-const shot = async (page, y) => { await page.evaluate(v => scrollTo(0, v), Math.max(0, y)); await sleep(500); return (await page.screenshot({ type: 'jpeg', quality: 90 })).toString('base64'); };
+// gap: room above the heading. A menu that stays at the top of the page needs more, or it covers the heading.
+const shot = async (page, y, gap = 0) => {
+  await page.evaluate(([v, g]) => {
+    scrollTo(0, Math.max(0, v - g)); if (!g) return;
+    let menu = 0;
+    for (const n of document.querySelectorAll('body *')) {
+      const s = getComputedStyle(n), r = n.getBoundingClientRect();
+      if ((s.position === 'fixed' || s.position === 'sticky') && s.visibility !== 'hidden' && s.opacity !== '0' && r.top <= 20 && r.bottom > 0 && r.height < innerHeight / 3 && r.width > innerWidth / 2) menu = Math.max(menu, r.bottom);
+    }
+    if (menu + 24 > g) scrollTo(0, Math.max(0, v - menu - 24));
+  }, [y, gap]);
+  await sleep(500); return (await page.screenshot({ type: 'jpeg', quality: 90 })).toString('base64');
+};
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function html(kind, scenes, w, color, host) {
@@ -92,7 +104,7 @@ export async function render(url, out, own, models = path.join(here, 'models')) 
       const y = p => { const h = facts.heads.find(x => pick({ ...facts, heads: [x] }).points[0]?.text === p.auto); return h ? h.y : p.y; };
       const autos = k === 'wide' ? auto.points.map(p => p.text) : shots.autos; shots.autos = autos;
       shots[k] = { top: await shot(page, 0), points: [] };
-      for (const [i, p] of words.points.entries()) shots[k].points.push(await shot(page, y({ y: p.y, auto: autos[i] }) - (f.mobile ? 90 : 130)));
+      for (const [i, p] of words.points.entries()) shots[k].points.push(await shot(page, y({ y: p.y, auto: autos[i] }), f.mobile ? 90 : 130));
       await ctx.close();
     }
     const lines = [{ say: `Meet ${words.name}.`, show: words.name }, { say: words.headline, show: words.headline, at: 'top' }];
