@@ -16,7 +16,7 @@ for (let n = 0; n < 4; n++) {
   const out = path.join('out', String(n));
   try {
     const { words, seconds } = await render(job.url, out, job.words);
-    for (const f of ['wide.mp4', 'tall.mp4', 'wide-preview.mp4', 'tall-preview.mp4', 'poster.jpg']) await call('PUT', `/${job.id}/${f}`, fs.readFileSync(path.join(out, f)), 'application/octet-stream');
+    for (const f of ['wide.mp4', 'tall.mp4', 'wide-preview.mp4', 'tall-preview.mp4', 'poster.jpg', 'poster-tall.jpg']) await call('PUT', `/${job.id}/${f}`, fs.readFileSync(path.join(out, f)), 'application/octet-stream');
     await call('POST', `/${job.id}/done`, JSON.stringify({ words, seconds }));
     console.log('One video finished.');
   } catch (e) {
