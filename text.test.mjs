@@ -11,6 +11,15 @@ test('uses the page wording and skips menus, prices and repeats', () => {
   const h = (text, y, main) => ({ text, y, main });
   assert.deepEqual(pick({ ...page, heads: [h('Small card', 1), h('Second part', 9, true), h('First part', 5, true), h('Third part', 12, true)] }).points.map(x => x.text), ['First part', 'Second part', 'Third part']);
 });
+test('section labels and questions are never a point, the lines under them are', () => {
+  const h = (text, y, main) => ({ text, y, main });
+  const got = heads => pick({ ...page, heads }).points.map(x => x.text);
+  assert.deepEqual(got([h('What you get', 1, true), h('Limits per day, month and task', 2), h('Cost per successful task', 3), h('How it works', 4, true), h('See the tasks that waste the most', 5), h('Need more calls?', 6)]),
+    ['Limits per day, month and task', 'Cost per successful task', 'See the tasks that waste the most']);
+  for (const t of ['How it works', 'The tools', 'Setup steps', 'Available tools', 'By business type', 'Why AcmeBot', 'Prompts to try', 'Connect your agent', 'Key features', 'Used by researchers and developers at', 'What if testers drop out?', 'The three steps']) assert.deepEqual(got([h(t, 1, true)]), [], t);
+  for (const t of ['Automatic OTP copy', 'Fix the leaks. Win the enquiries.', 'When the first try isn\'t enough', 'Stop running tools. Run your business.', 'One setup. Your choice of connection.', 'Follow every word', 'Many ways to build.', 'Built for European compliance']) assert.deepEqual(got([h(t, 1, true)]), [t]);
+  assert.deepEqual(got([h('Built for agents, by agents .', 1, true)]), ['Built for agents, by agents.']);
+});
 test('an empty page still gives a name', () => {
   const p = pick({ host: 'x.io', title: '', h1: '', description: '', heads: [] });
   assert.equal(p.name, 'x.io'); assert.equal(p.headline, 'x.io'); assert.deepEqual(p.points, []);

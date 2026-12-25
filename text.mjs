@@ -1,5 +1,5 @@
 // Picks the words of the video from the page itself. Only the maker's own wording is used.
-export const clean = s => String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\ufeff]/g, ' ').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
+export const clean = s => String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\ufeff]/g, ' ').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').replace(/ ([.,!?])(?= |$)/g, '$1').trim();
 /** Shortens at a sentence or word end. */
 export function fit(s, max) {
   s = clean(s);
@@ -9,6 +9,13 @@ export function fit(s, max) {
   return cut.slice(0, Math.max(cut.lastIndexOf(' '), max * 0.6)).replace(/[\s,;:–—-]+$/, '');
 }
 const SKIP = /\b(faq|questions?|pricing|plans?|testimonials?|cookies?|privacy|newsletter|subscribe|sign ?up|log ?in|sign ?in|contact|blog|footer|menu|resources|company|legal|trusted by|loved by|reviews?|as seen|changelog|careers|get started|ready to|join|follow us|table of contents|related|404|not found)\b/i;
+// Labels of a section, setup steps and questions say nothing good about the product, so they are never a point of the video.
+const LABEL = new RegExp('\\?$|^(' + [
+  '(how|what|who|why|where) .*', '(the |our |key |main |core |all |top |more |available |featured |popular |\\w+ )?(features?|tools?|benefits?|steps?|examples?|integrations?|limits?|use cases?)',
+  '(\\w+ )?(tools?|features?) available( .*)?', '(browse |filter )?by [\\w ]+', '(used|built|made|powered|backed) by .*', '(connect|install|configure|set (it )?up|add (it|this) to|use it in|choose (how|your|a)|before you) .*',
+  '(prompts?|things) to try', '(quick ?start|installation|getting started|documentation|overview|introduction|details|demo|compared with|see (it|also).*|you (might|may) also .*|learn more|read more)( .*)?',
+  'the (problem|solution|basics|idea|details|\\w+ steps)', '(your .* )?in (\\w+) (easy |simple )?steps',
+].join('|') + ')[.:!]?$', 'i');
 const words = s => s.split(' ').length;
 export function nameOf(page) {
   const host = page.host.replace(/^www\./, '');
@@ -32,7 +39,7 @@ export function pick(page) {
   for (const h of [...(page.heads ?? [])].sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0))) {
     const t = fit(h.text, 80);
     if (points.length === 3) break;
-    if (words(t) < 2 || words(t) > 14 || SKIP.test(t) || !fresh(t)) continue;
+    if (words(t) < 2 || words(t) > 14 || SKIP.test(t) || LABEL.test(t) || !fresh(t)) continue;
     points.push({ text: t, y: h.y });
   }
   points.sort((a, b) => a.y - b.y);
